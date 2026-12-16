@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.8] - 2026-12-16
+
+- Welcome email: new `coupon_freeship` shortcode attribute sends a free shipping coupon instead of a percentage one (`[WMA_COUPON_CODE_FREESHIPMENT]`); `coupon_percent` wins if both are set. No coupon is created when no welcome subject is configured.
+
 ## [1.0.7] - 2026-06-15
 
 - Test email now renders the configured Welcome Email content into `[WMA_MESSAGE]` (instead of a hardcoded placeholder message), with a fallback notice when no Welcome Email is configured

@@ -5,7 +5,7 @@ A WordPress plugin that automates post-purchase email sequences and Sendy newsle
 ## Features
 
 - **Customer list segmentation** — automatically adds customers to Sendy lists (all customers, VIP by order amount, returning customers) when an order is completed
-- **Welcome email** — sends a welcome email with an optional percentage-off coupon when someone subscribes via the signup form
+- **Welcome email** — sends a welcome email with an optional percentage-off or free shipping coupon when someone subscribes via the signup form
 - **Reactivation email sequences** — configurable series of post-purchase emails triggered by order completion date; supports ordered product tables, on-sale product tables, percentage-off coupons, and free shipping coupons
 - **Global email template** — one HTML template used by all outgoing emails, editable from the admin UI
 - **Signup shortcode** — `[wma-sendy]` renders a subscription form with optional Cloudflare Turnstile CAPTCHA
@@ -48,7 +48,7 @@ A WordPress plugin that automates post-purchase email sequences and Sendy newsle
 
 Subject and message for the email sent after a successful subscription via the `[wma-sendy]` shortcode.
 
-**Important note about coupons:** If you use the `[WMA_COUPON_CODE_PERCENT]` placeholder in your email template, its value is **not** configured globally here. Instead, it is controlled by the shortcode attributes (`coupon_percent` and `coupon_expiry`) where you place the form. When a user subscribes, the plugin dynamically generates a unique, one-time-use WooCommerce coupon and injects the code into the email.
+**Important note about coupons:** If you use the `[WMA_COUPON_CODE_PERCENT]` placeholder in your email template, its value is **not** configured globally here. Instead, it is controlled by the shortcode attributes (`coupon_percent`, `coupon_freeship` and `coupon_expiry`) where you place the form. When a user subscribes, the plugin dynamically generates a unique, one-time-use WooCommerce coupon and injects the code into the email.
 
 ### Email Template tab
 
@@ -88,6 +88,7 @@ Reactivation emails are sent once per order per email type; a WooCommerce order 
 [wma-sendy list="YOUR_LIST_ID"]
 [wma-sendy list="YOUR_LIST_ID" redirect="https://example.com/thank-you"]
 [wma-sendy list="YOUR_LIST_ID" coupon_percent="10" coupon_expiry="30"]
+[wma-sendy list="YOUR_LIST_ID" coupon_freeship="1" coupon_expiry="30"]
 ```
 
 | Attribute | Default | Description |
@@ -96,6 +97,7 @@ Reactivation emails are sent once per order per email type; a WooCommerce order 
 | `id` | `wma-form` | HTML element ID prefix (must be unique per page) |
 | `redirect` | _(none)_ | URL to redirect to after successful subscription |
 | `coupon_percent` | `0` | Percentage discount sent in the welcome email (0 = disabled) |
+| `coupon_freeship` | `0` | `1` = free shipping coupon in the welcome email (use `[WMA_COUPON_CODE_FREESHIPMENT]` in the template); ignored when `coupon_percent` is set |
 | `coupon_expiry` | `30` | Coupon validity in days |
 
 ### Form Styling

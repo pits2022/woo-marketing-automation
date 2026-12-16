@@ -31,8 +31,9 @@ class WMA_Shortcode {
 			'id'             => 'wma-form',
 			'list'           => '',
 			'redirect'       => '',
-			'coupon_percent' => '0',
-			'coupon_expiry'  => '30',
+			'coupon_percent'  => '0',
+			'coupon_freeship' => '0',
+			'coupon_expiry'   => '30',
 		], $atts, 'wma-sendy' );
 
 		if ( empty( $atts['list'] ) ) {
@@ -49,8 +50,9 @@ class WMA_Shortcode {
 		$config_data = wp_json_encode( [
 			'list'           => $atts['list'],
 			'redirect'       => $atts['redirect'],
-			'coupon_percent' => (int) $atts['coupon_percent'],
-			'coupon_expiry'  => (int) $atts['coupon_expiry'],
+			'coupon_percent'  => (int) $atts['coupon_percent'],
+			'coupon_freeship' => (int) $atts['coupon_freeship'],
+			'coupon_expiry'   => (int) $atts['coupon_expiry'],
 		] );
 		$payload   = base64_encode( $config_data );
 		$signature = hash_hmac( 'sha256', $payload, wp_salt() );
@@ -133,6 +135,7 @@ class WMA_Shortcode {
 		$list_id        = $config['list'] ?? '';
 		$redirect       = $config['redirect'] ?? '';
 		$coupon_percent = (int) ( $config['coupon_percent'] ?? 0 );
+		$coupon_freeship = (int) ( $config['coupon_freeship'] ?? 0 );
 		$coupon_expiry  = (int) ( $config['coupon_expiry'] ?? 30 );
 
 		if ( ! is_email( $email ) || ! $list_id ) {
@@ -160,20 +163,21 @@ class WMA_Shortcode {
 		$welcome_subject = WMA_Settings::get( 'welcome_email.subject' ) ?? '';
 		$welcome_message = WMA_Settings::get( 'welcome_email.message' ) ?? '';
 
-		if ( $coupon_percent > 0 ) {
-			$code = WMA_Coupon::create_percent( $email, $coupon_percent, $coupon_expiry );
-			if ( $code && $welcome_subject ) {
-				WMA_Email::send( $email, $name, $welcome_subject, [
-					'message'            => $welcome_message,
-					'coupon_percent_code' => $code,
-					'list_id'            => $list_id,
-				] );
-			}
-		} elseif ( $welcome_subject ) {
-			WMA_Email::send( $email, $name, $welcome_subject, [
+		if ( $welcome_subject ) {
+			$data = [
 				'message' => $welcome_message,
 				'list_id' => $list_id,
-			] );
+			];
+			// One coupon per welcome email: both types share the same per-email code, so percent wins if both are set.
+			if ( $coupon_percent > 0 ) {
+				$data['coupon_percent_code'] = WMA_Coupon::create_percent( $email, $coupon_percent, $coupon_expiry );
+			} elseif ( $coupon_freeship > 0 ) {
+				$data['coupon_freeship_code'] = WMA_Coupon::create_freeship( $email, $coupon_expiry );
+			}
+			// A requested coupon that could not be created means no email (the message promises a coupon).
+			if ( ! in_array( false, $data, true ) ) {
+				WMA_Email::send( $email, $name, $welcome_subject, $data );
+			}
 		}
 
 		wp_send_json_success( [
